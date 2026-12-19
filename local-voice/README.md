@@ -1,7 +1,7 @@
 # OpenCode Omni for Apple Silicon
 
 This preview targets the Rune desktop plugin API in OpenCode 2.6.4 (contract 1.22).
-It adds a microphone and task dictation to the session header. The app supervises
+It adds a microphone and task dictation to the composer toolbar. The app supervises
 one local Python worker. No separate terminal, local HTTP server or cloud speech API
 is needed during a call. This plugin is independent of the legacy Electron code.
 
@@ -46,7 +46,7 @@ default input and output via PortAudio. Allow microphone access in macOS if aske
 
 In dictation mode, say “Diktat beenden” or “Diktat abbrechen” as a separate
 utterance with a pause on each side. Recognition is imperfect. Use the button
-if needed. Switching sessions cancels the worker. Narrow headers may hide the
+if needed. Switching sessions cancels the worker. Narrow toolbars may hide the
 model and dictation buttons. Slash commands remain available.
 
 The voice model does not read code, messages or the screen and cannot run tools.

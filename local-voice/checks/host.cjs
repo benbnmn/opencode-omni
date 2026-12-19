@@ -64,6 +64,7 @@ function boot() {
       commands[c.id] = c.run
     },
     AddSlot: (s) => {
+      assert.equal(s.at, "composer.toolbar")
       render = s.render
       return { Refresh: () => {} }
     },
@@ -74,7 +75,7 @@ function boot() {
     errors,
     workers,
     timers,
-    ui: () => render(null, { sessionId: current.id }),
+    ui: (compact = false) => render(null, { sessionId: current.id, compact }),
     move: () => {
       current = { ...current, serverId: "other" }
       services.Sessions.RoutedChanged.fire(current)
@@ -84,7 +85,7 @@ function boot() {
 
 test("microphone starts a supervised process directly", () => {
   const h = boot()
-  h.ui()[0].onPress()
+  h.ui().at(-1).onPress()
   const p = h.workers[0]
   assert.equal(p.spec.program, "/runtime/python")
   assert.equal(p.spec.args.at(-1), "moshiko")
@@ -102,7 +103,7 @@ test("microphone starts a supervised process directly", () => {
 
 test("model selector changes only the next call", () => {
   const h = boot()
-  h.ui()[1].onPress()
+  h.ui()[0].onPress()
   h.commands.omni()
   assert.equal(h.workers[0].spec.args.at(-1), "moshika")
 })
@@ -138,5 +139,13 @@ test("ignore stderr and prevent voice model text from triggering actions", () =>
   assert.deepEqual(h.errors, [])
   p.Exited.fire({ code: 1 })
   assert.equal(h.errors.length, 1)
-  assert.equal(h.ui()[0].icon, "microphone")
+  assert.equal(h.ui().at(-1).icon, "microphone")
+})
+
+test("microphone is last in the composer toolbar, including compact mode", () => {
+  const h = boot()
+  assert.equal(h.ui().at(-1).icon, "microphone")
+  assert.equal(h.ui().at(-2).text, "Diktat DE")
+  assert.equal(h.ui(true).length, 1)
+  assert.equal(h.ui(true)[0].icon, "microphone")
 })

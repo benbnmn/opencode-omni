@@ -28,7 +28,7 @@ module.exports = plugin.defineWindow((ctx) => {
     if (!p || stopping) return
     stopping = true
     phase = "Beende …"
-    header.Refresh()
+    toolbar.Refresh()
     if (!p.Write(task ? "finish\n" : "stop\n")) p.Kill()
     else
       setTimeout(() => {
@@ -60,7 +60,7 @@ module.exports = plugin.defineWindow((ctx) => {
         encoding: "utf8",
       })
       worker = p
-      header.Refresh()
+      toolbar.Refresh()
       p.Output.Connect((channel, line) => {
         if (worker !== p || channel !== "stdout") return
         for (const raw of line.split("\n")) {
@@ -86,10 +86,10 @@ module.exports = plugin.defineWindow((ctx) => {
               } else toast.Info("Keine Sprache erkannt.")
             } else if (!stopping && event.type === "status") {
               phase = String(event.value)
-              header.Refresh()
+              toolbar.Refresh()
             } else if (!stopping && event.type === "mute") {
               muted = event.value === true
-              header.Refresh()
+              toolbar.Refresh()
             }
           } catch {
             /* Ignore unrelated runtime output. */
@@ -99,13 +99,13 @@ module.exports = plugin.defineWindow((ctx) => {
       p.Exited.Connect((result) => {
         if (worker !== p) return
         worker = null
-        header.Refresh()
+        toolbar.Refresh()
         if (!failed && !stopping && result.code !== 0)
           toast.Error("Omni", result.error || "Modellstart fehlgeschlagen. MLX, Modell und Mikrofonzugriff prüfen.")
       })
     } catch (error) {
       worker = null
-      header.Refresh()
+      toolbar.Refresh()
       toast.Error("Omni", String(error))
     }
   }
@@ -114,10 +114,10 @@ module.exports = plugin.defineWindow((ctx) => {
   const mute = () => {
     if (worker && !task && !stopping && !worker.Write(muted ? "resume\n" : "mute\n")) stop()
   }
-  const header = ctx.AddSlot({
-    id: "omni-header",
-    at: "session.header",
-    order: 12,
+  const toolbar = ctx.AddSlot({
+    id: "omni-toolbar",
+    at: "composer.toolbar",
+    order: 1000,
     render: (_view, props) => {
       if (!props.sessionId || props.sessionId !== sessions.Routed()?.id) return null
       const children = []
@@ -143,15 +143,6 @@ module.exports = plugin.defineWindow((ctx) => {
           }),
         )
       } else {
-        children.push(
-          ui.iconButton({
-            icon: "microphone",
-            label: "Omni starten",
-            help: "Lokales Gespräch starten (Englisch)",
-            variant: "ghost",
-            onPress: toggle,
-          }),
-        )
         if (!props.compact) {
           children.push(
             ui.button({
@@ -161,12 +152,21 @@ module.exports = plugin.defineWindow((ctx) => {
               disabled: runtime.models.length < 2,
               onPress: () => {
                 model = runtime.models[(runtime.models.indexOf(model) + 1) % runtime.models.length]
-                header.Refresh()
+                toolbar.Refresh()
               },
             }),
           )
           children.push(ui.button({ text: "Diktat DE", size: "small", variant: "outline", onPress: () => start(true) }))
         }
+        children.push(
+          ui.iconButton({
+            icon: "microphone",
+            label: "Omni starten",
+            help: "Lokales Gespräch starten (Englisch)",
+            variant: "ghost",
+            onPress: toggle,
+          }),
+        )
       }
       return ui.row({ key: "omni", gap: 5, align: "center" }, children)
     },
@@ -177,7 +177,7 @@ module.exports = plugin.defineWindow((ctx) => {
       stopping = true
       worker.Kill()
     }
-    header.Refresh()
+    toolbar.Refresh()
   })
   /** @param {string} name @param {string} title @param {()=>void} action */
   function command(name, title, action) {
