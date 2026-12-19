@@ -21,7 +21,13 @@ Add `--both` for [Moshika Q4](https://huggingface.co/kyutai/moshika-mlx-q4) as w
 German dictation uses [Vosk small DE 0.15](https://alphacephei.com/vosk/models).
 Review the respective model licenses before redistribution or commercial use.
 
-Quit OpenCode fully. Start the desktop app with this extension for one launch:
+Setup registers Omni in the stable macOS profile under
+`~/Library/Application Support/rune-opencode.stable/plugins/opencode-omni`.
+Quit OpenCode fully and reopen it from the Dock. Enable Omni if prompted.
+For a runtime already installed at the default path, run `python3.12 -I local-voice/register.py`.
+To uninstall the desktop extension, move that single plugin folder outside the plugins directory.
+
+For development, install with `--manual` on a clean profile and load for one launch:
 
 ```sh
 open -a OpenCode --args --plugin-dir "$HOME/.local/share/opencode-omni/plugin"

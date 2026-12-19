@@ -41,6 +41,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", type=Path, default=Path.home()/".local/share/opencode-omni")
     parser.add_argument("--both", action="store_true", help="Also download the Moshika model")
+    parser.add_argument("--manual", action="store_true", help="Skip automatic desktop registration")
     args = parser.parse_args()
     if sys.version_info[:2] != (3, 12) or platform.system() != "Darwin" or platform.machine() != "arm64":
         raise SystemExit("Use Python 3.12 on an Apple Silicon Mac.")
@@ -76,6 +77,8 @@ def main():
         shutil.copyfile(SOURCE/"gui"/filename, gui/filename)
     config = dict(python=str(py), worker=str(root/"worker.py"), models=available)
     (gui/"runtime.js").write_text("module.exports = " + json.dumps(config) + "\n")
+    if not args.manual:
+        subprocess.run([sys.executable, "-I", SOURCE/"register.py", "--root", root], check=True)
     print("Plugin ready:", gui)
 
 
