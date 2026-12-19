@@ -14,7 +14,7 @@ function signal() {
   }
 }
 
-function boot() {
+function boot(models = ["moshiko", "moshika"]) {
   const commands = {}
   const inputs = []
   const errors = []
@@ -22,7 +22,6 @@ function boot() {
   const timers = []
   let current = { id: "a", serverId: "local", directory: "/test" }
   let render
-  const models = ["moshiko", "moshika"]
   const modules = {
     "@opencode/plugin": { defineWindow: (fn) => fn },
     "@opencode/ui": { row: (_, children) => children, iconButton: (x) => x, button: (x) => x, text: (x) => x },
@@ -148,4 +147,20 @@ test("microphone is last in the composer toolbar, including compact mode", () =>
   assert.equal(h.ui().at(-2).text, "Diktat DE")
   assert.equal(h.ui(true).length, 1)
   assert.equal(h.ui(true)[0].icon, "microphone")
+})
+
+test("German mode selects Saturn, preserves English and never falls back silently", () => {
+  const absent = boot()
+  absent.commands["omni-de"]()
+  assert.equal(absent.workers.length, 0)
+  const h = boot(["saturn", "moshiko"])
+  assert.equal(h.ui()[0].text, "Saturn DE")
+  h.ui()[0].onPress()
+  assert.equal(h.ui()[0].text, "Moshiko")
+  h.commands["omni-de"]()
+  assert.equal(h.workers[0].spec.args.at(-1), "saturn")
+  h.workers[0].Exited.fire({ code: 0 })
+  h.ui()[0].onPress()
+  h.commands.omni()
+  assert.equal(h.workers[1].spec.args.at(-1), "moshiko")
 })

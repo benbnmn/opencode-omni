@@ -146,7 +146,7 @@ module.exports = plugin.defineWindow((ctx) => {
         if (!props.compact) {
           children.push(
             ui.button({
-              text: model === "moshika" ? "Moshika" : "Moshiko",
+              text: model === "saturn" ? "Saturn DE" : model === "moshika" ? "Moshika" : "Moshiko",
               size: "small",
               variant: "ghost",
               disabled: runtime.models.length < 2,
@@ -162,7 +162,8 @@ module.exports = plugin.defineWindow((ctx) => {
           ui.iconButton({
             icon: "microphone",
             label: "Omni starten",
-            help: "Lokales Gespräch starten (Englisch)",
+            help:
+              model === "saturn" ? "Saturn · Deutsch · nur nichtkommerziell" : "Lokales Gespräch starten (Englisch)",
             variant: "ghost",
             onPress: toggle,
           }),
@@ -193,6 +194,13 @@ module.exports = plugin.defineWindow((ctx) => {
     })
   }
   command("omni", "Omni · Gespräch starten oder beenden", toggle)
+  command("omni-de", "Omni · Saturn auf Deutsch starten", () => {
+    if (worker) return toast.Info("Bitte zuerst das laufende Gespräch beenden.")
+    if (!runtime.models.includes("saturn"))
+      return toast.Info("Saturn DE ist noch nicht eingerichtet. Bitte Saturn-installieren.command ausführen.")
+    model = "saturn"
+    start(false)
+  })
   command("omni-mute", "Omni · Mikrofon umschalten", mute)
   command("omni-task", "Omni · Deutsch diktieren oder Entwurf einfügen", () => (worker ? stop() : start(true)))
 })

@@ -77,7 +77,7 @@ class Audio:
         self.outgoing = deque(maxlen=4)
 
     def transfer(self, mic, speaker, frames, timing, flags):
-        # Keep callbacks bounded. Never queue more than 320 ms of stale audio.
+        # Keep callbacks bounded. Never queue more than four frames of stale audio.
         samples = mic[:, 0].copy()
         if self.control.muted:
             samples.fill(0)
@@ -136,15 +136,76 @@ def talk(root, name, control):
                 audio.outgoing.append(decoded)
 
 
+def german_prompt():
+    from haru_mlx.prompt import card_templates, render_card
+    return render_card({
+        "name": "Omni", "backchannel": "mid",
+        "persona": "Du bist ein hilfreicher Gesprächspartner. Antworte kurz und natürlich auf Deutsch.",
+        "relationship": "Ihr duzt euch.",
+        "situation": "Ihr sprecht miteinander. Du hast keinen Zugriff auf Dateien oder Bildschirm.",
+    }, card_templates()["templates"]["de"])
+
+
+def saturn_session(root):
+    from haru_mlx import DuplexConfig, DuplexSession, HaruModel
+    directory = root / "saturn"
+    if not (directory / "model.safetensors").is_file():
+        raise FileNotFoundError("Saturn DE fehlt. Bitte die Installation abschließen.")
+    model = HaruModel.from_pretrained(str(directory), quantize=8)
+    return DuplexSession(model, system_prompt=german_prompt(),
+                         config=DuplexConfig(temperature=0.5, top_k=25))
+
+
+def saturn_loop(session, control, stream_factory):
+    audio = Audio(control)
+    # 3200 mono samples at 24 kHz = one duplex step, independent of Moshi's Mimi codec.
+    frame = session.start()
+    if frame.done or control.read():
+        return
+    audio.outgoing.append(frame.audio)
+    with stream_factory(samplerate=RATE, blocksize=3200, channels=1,
+                        dtype="float32", callback=audio.transfer) as stream:
+        emit("status", "Saturn DE · live")
+        deadline = time.monotonic() + 300
+        while not frame.done and time.monotonic() < deadline:
+            before = control.muted
+            if control.read(0.005):
+                return
+            if before != control.muted:
+                audio.incoming.clear()
+            if not stream.active:
+                raise RuntimeError("Audioverbindung unterbrochen.")
+            if audio.incoming:
+                frame = session.step(audio.incoming.popleft())
+                audio.outgoing.append(frame.audio)
+
+
 def main(mode):
     os.environ["HF_HUB_OFFLINE"] = "1"
+    if mode == "saturn" and Path(sys.prefix) != ROOT / "saturn-env":
+        # Haru and Moshi require different MLX releases. Replace the worker, no extra child.
+        py = ROOT/"saturn-env/bin/python"
+        os.execv(py, [str(py), "-I", "-u", str(ROOT/"worker.py"), "saturn-local"])
     with (ROOT / "call.lock").open("a") as lock:
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             raise RuntimeError("Omni ist schon in einem anderen Fenster aktiv.") from None
         control = Control()
-        if mode == "draft":
+        if mode == "saturn-local":
+            import sounddevice as sd
+            emit("status", "Saturn DE lädt …")
+            saturn_loop(saturn_session(ROOT), control, sd.Stream)
+        elif mode == "saturn-check":
+            import numpy as np
+            session = saturn_session(Path(sys.argv[2]) if len(sys.argv) > 2 else ROOT)
+            session.start()
+            for _ in range(3):
+                frame = session.step(np.zeros(3200, dtype=np.float32))
+                if frame.audio.shape != (3200,) or not np.isfinite(frame.audio).all():
+                    raise RuntimeError("Ungültiges Audioformat von Saturn.")
+            emit("status", "Saturn DE bereit")
+        elif mode == "draft":
             draft(ROOT, control)
         elif mode in ("moshiko", "moshika"):
             talk(ROOT, mode, control)

@@ -2,7 +2,7 @@
 
 [Local voice preview for OpenCode Desktop 2.6.4 on Apple Silicon](local-voice/README.md)
 
-Use the microphone in the composer toolbar to talk with Moshi MLX, or dictate a German
+Use the microphone in the composer toolbar to talk with Moshi MLX or optional [Saturn DE](local-voice/README.md#german-conversations-with-saturn-experimental), or dictate a German
 task into the active composer. The local plugin has its own setup and works without
 an OpenAI key. The following instructions cover the original Electron plugin only.
 

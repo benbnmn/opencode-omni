@@ -45,6 +45,11 @@ def migrate(source):
 def configure(folder, root, assets):
     config = dict(python=str(root/"mlx/bin/python"), worker=str(root/"worker.py"),
                   models=[m for m in ("moshiko", "moshika") if (assets/m/"model.q4.safetensors").is_file()])
+    if all((assets/name).is_file() for name in (
+        "saturn-env/bin/python", "saturn/ready", "saturn/model.safetensors",
+        "saturn/config.json", "saturn/tokenizer.json",
+    )):
+        config["models"].insert(0, "saturn")
     (folder/"runtime.js").write_text("module.exports = " + json.dumps(config) + "\n")
 
 

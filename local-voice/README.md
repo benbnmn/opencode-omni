@@ -39,6 +39,33 @@ Do not load the source gui directory directly. Allow the plugin's process and
 microphone capabilities when prompted. The Python audio worker uses the system
 default input and output via PortAudio. Allow microphone access in macOS if asked.
 
+## German conversations with Saturn (experimental)
+
+[Saturn-Duplex-5B-DE by Hardani](https://huggingface.co/keyvan-ai/Saturn-Duplex-5B-DE)
+is a separate, gated checkpoint. Its [CC BY-NC-ND 4.0 license](https://creativecommons.org/licenses/by-nc-nd/4.0/)
+requires attribution, limits use to noncommercial purposes and does not permit sharing
+adapted weights. No model files or voice recordings are included here.
+
+1. Install Omni first. Review the access conditions and request access on the model page.
+2. Run `python3.12 -I local-voice/saturn.py` or double-click `Saturn-installieren.command`
+   in the local-voice directory on a Mac with the python.org 3.12 installation.
+   For a custom install, append the same `--root` path to the Python command.
+3. Confirm locally. The installer uses your Hugging Face login or asks for a read token
+   in a hidden terminal prompt. Never paste the token into chat. Allow roughly 12 GB
+   of free disk space. Alternatively, pass `--from-dir /path/to/checkpoint` with
+   the original config, tokenizer, tokenizer config, LICENSE and model.safetensors
+   files at the revision pinned in saturn.py.
+4. The installer checks the files and runs three silent frames with Haru MLX before
+   enabling the model. Reopen OpenCode and allow the updated plugin if prompted.
+   Click **Saturn DE** to cycle models. Use the microphone or `/omni-de` to talk.
+
+The voice conversation runs directly on audio in 3200-sample frames. No reference
+voice is supplied. The separate German draft feature still uses Vosk. The installer
+uses a dedicated Python environment and requests 8-bit backbone quantization in memory.
+Real-time performance and voice quality on individual Macs are unverified.
+Run `~/.local/share/opencode-omni/saturn-env/bin/python -IB local-voice/checks/saturn_audio.py`
+for simulated stream and prompt checks without a microphone.
+
 ## In an existing chat
 
 | Control                       | Action                                                                                                    |
