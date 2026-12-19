@@ -1,3 +1,13 @@
+# OpenCode Omni
+
+[Local voice preview for OpenCode Desktop 2.6.4 on Apple Silicon](local-voice/README.md)
+
+Use the microphone in the session header to talk with Moshi MLX, or dictate a German
+task into the active composer. The local plugin has its own setup and works without
+an OpenAI key. The following instructions cover the original Electron plugin only.
+
+---
+
 # opencode-live
 
 **Talk to OpenCode Desktop out loud.** Real-time voice calls with your OpenCode session, through OpenAI's GPT-Live API.

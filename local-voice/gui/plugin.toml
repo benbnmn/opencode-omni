@@ -1,0 +1,7 @@
+id = "opencode-omni"
+name = "OpenCode Omni"
+version = "0.2.0"
+contract = "1.22"
+description = "Local Moshi calls and German task dictation on Apple Silicon"
+entry = "init.js"
+capabilities = ["microphone", "process"]
