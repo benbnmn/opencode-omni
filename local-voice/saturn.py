@@ -29,7 +29,11 @@ def valid(path, expected):
             return hashlib.file_digest(stream, "sha256").hexdigest() == expected
     # Small files use the git blob id from the pinned HF revision.
     size = path.stat().st_size
-    return size < 1000000 and hashlib.sha1(f"blob {size}".encode()+bytes(1)+path.read_bytes()).hexdigest() == expected
+    digest = hashlib.sha1(f"blob {size}".encode()+bytes(1))
+    with path.open("rb") as stream:
+        while chunk := stream.read(1024 * 1024):
+            digest.update(chunk)
+    return digest.hexdigest() == expected
 
 
 def weights(directory, local):
